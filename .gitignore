@@ -1,0 +1,9 @@
+.DS_Store
+**/.DS_Store
+node_modules
+vendor/
+*.log
+.cursor/
+.vscode/
+*.zip
+TESTING.md 

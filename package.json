@@ -1,0 +1,12 @@
+{
+  "name": "precisionqa",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Build tools for PrecisionQA WordPress plugin",
+  "scripts": {
+    "i18n:install": "wp package install wp-cli/i18n-command",
+    "i18n:make-pot": "wp i18n make-pot . languages/precisionqa.pot --domain=precisionqa --exclude=node_modules,assets/**/*.map",
+    "build:zip": "rm -f precisionqa.zip && zip -r precisionqa.zip . -x \"*.git*\" \".github/*\" \"node_modules/*\" \"*.DS_Store\" \"*.log\" \"*.md\" \"**/.cursor/**\" \"**/.vscode/**\" \"package.json\" \"package-lock.json\" \"composer.*\" \"phpcs.xml*\" \".editorconfig\" \".gitattributes\""
+  }
+}
+

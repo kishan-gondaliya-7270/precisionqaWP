@@ -1,0 +1,309 @@
+/**
+ * Admin Styles for PrecisionQA
+ *
+ * @package PrecisionQA
+ * @since 0.0.1
+ */
+
+/* Scoped styles for PrecisionQA admin */
+#precisionqa-admin .wp-heading-inline {
+	background: #EAECEE !important;
+	padding: 20px 40px !important;
+	border: 1px solid #3498DB !important;
+	border-radius: 12px !important;
+	margin: 30px auto !important;
+	text-align: center !important;
+	max-width: 600px !important;
+	color: #2C3E50 !important;
+	font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05) !important;
+	display: block !important;
+	width: 100% !important;
+}
+
+#precisionqa-admin .gf-cpt-section {
+	background: #EAECEE;
+	padding: 20px;
+	border-radius: 8px;
+	margin-bottom: 20px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+	border: 1px solid #d6dbdf;
+}
+
+#precisionqa-admin .gf-cpt-section h2 {
+	font-size: 22px;
+	color: #2C3E50;
+	margin-top: 0;
+	margin-bottom: 20px;
+	padding-bottom: 10px;
+	border-bottom: 2px solid #2C3E50;
+}
+
+/* Dashicons in section headers */
+#precisionqa-admin .gf-cpt-section h2 .dashicons {
+	vertical-align: middle;
+	margin-right: 6px;
+	color: #1ABC9C;
+}
+
+#precisionqa-admin .gf-cpt-section h3 {
+	font-size: 18px;
+	color: #0073aa;
+	margin-top: 20px;
+	margin-bottom: 15px;
+}
+
+/* Form Styling */
+.gf-cpt-form {
+	margin: 0;
+}
+
+.form-buttons-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	width: 100%;
+	margin-bottom: 15px;
+}
+
+.form-row {
+	margin-bottom: 20px;
+}
+
+.form-row label {
+	font-weight: bold;
+	display: inline-block;
+	margin-right: 10px;
+	min-width: 150px;
+}
+
+.form-row input[type="text"],
+.form-row input[type="email"],
+.form-row select {
+	padding: 8px 12px;
+	border: 1px solid #d6dbdf;
+	border-radius: 4px;
+	font-size: 14px;
+	min-width: 200px;
+}
+
+.form-row input[type="text"]:focus,
+.form-row input[type="email"]:focus,
+.form-row select:focus {
+	border-color: #3498DB;
+	box-shadow: 0 0 0 1px #3498DB;
+	outline: none;
+}
+
+/* Button Styling */
+.button {
+	margin: 0 5px 5px 0;
+	transition: all 0.2s ease;
+}
+
+.button:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.button-primary { background: #2C3E50; border-color: #2C3E50; color: #fff; }
+
+.button-primary:hover { background: #22303d; border-color: #22303d; }
+
+.button-secondary { background: #EAECEE; border-color: #d6dbdf; color: #34495E; }
+
+.button-secondary:hover {
+	background: #eee;
+	border-color: #999;
+}
+
+/* Section-specific styling */
+#precisionqa-admin .gravity-forms-section { background: #EAECEE; border-left: 4px solid #3498DB; }
+
+#precisionqa-admin .custom-post-types-section { background: #EAECEE; border-left: 4px solid #2C3E50; }
+
+#precisionqa-admin .custom-post-types-section .gf-cpt-form:first-of-type {
+	margin-bottom: 30px;
+	padding-bottom: 20px;
+	border-bottom: 2px solid #e0e0e0;
+}
+
+#precisionqa-admin .form-embedding-section { background: #EAECEE; border-left: 4px solid #3498DB; }
+
+#precisionqa-admin .performance-test-section { background: #ffffff; border: 1px solid #3498DB; position: relative; }
+
+#precisionqa-admin .performance-test-section::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: #3498DB; border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+
+#precisionqa-admin .performance-test-section h2 { color: #2C3E50; }
+
+#precisionqa-admin .performance-test-section p {
+	color: #666;
+	font-style: italic;
+	margin-bottom: 20px;
+}
+
+/* Enhanced form styling for performance test */
+#precisionqa-admin .performance-test-section .form-row {
+	margin-bottom: 25px;
+}
+
+#precisionqa-admin .performance-test-section .form-row label {
+	font-weight: 600;
+	color: #333;
+}
+
+#precisionqa-admin .performance-test-section .form-row input[type="number"] {
+	width: 120px;
+}
+
+#precisionqa-admin .performance-test-section .form-row select {
+	min-width: 200px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+	#precisionqa-admin .form-buttons-group {
+		flex-direction: column;
+	}
+	
+	#precisionqa-admin .form-row label {
+		display: block;
+		margin-bottom: 5px;
+		min-width: auto;
+	}
+	
+	#precisionqa-admin .form-row input[type="text"],
+	#precisionqa-admin .form-row input[type="email"],
+	#precisionqa-admin .form-row input[type="number"],
+	#precisionqa-admin .form-row select {
+		width: 100%;
+		min-width: auto;
+	}
+	
+	#precisionqa-admin .button {
+		width: 100%;
+		margin: 5px 0;
+	}
+
+	/* Responsive header */
+	#precisionqa-admin .wp-heading-inline {
+		padding: 15px 20px !important;
+		margin: 20px auto !important;
+		font-size: 24px !important;
+	}
+}
+
+/* Loading States */
+.button.loading {
+	opacity: 0.7;
+	pointer-events: none;
+}
+
+.button.loading::after {
+	content: '';
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	border: 2px solid transparent;
+	border-top: 2px solid currentColor;
+	border-radius: 50%;
+	animation: spin 1s linear infinite;
+	margin-left: 8px;
+}
+
+@keyframes spin {
+	0% { transform: rotate(0deg); }
+	100% { transform: rotate(360deg); }
+}
+
+/* Success/Error Messages */
+.gf-cpt-notice {
+	padding: 12px 15px;
+	margin: 15px 0;
+	border-radius: 4px;
+	border-left: 4px solid;
+}
+
+.gf-cpt-notice.success { background: #eafaf1; border-color: #2ECC71; color: #1e4620; }
+
+.gf-cpt-notice.error { background: #fdecea; border-color: #E74C3C; color: #7a1f1f; }
+
+.gf-cpt-notice.warning { background: #fff8e1; border-color: #F1C40F; color: #7a4e00; }
+
+.gf-cpt-notice.info { background: #eaf4fe; border-color: #3498DB; color: #0b3a75; }
+
+/* Form Validation */
+.form-row.error input,
+.form-row.error select {
+	border-color: #dc3545;
+}
+
+.form-row.error .error-message {
+	color: #dc3545;
+	font-size: 12px;
+	margin-top: 5px;
+}
+
+/* Accessibility */
+.screen-reader-text {
+	clip: rect(1px, 1px, 1px, 1px);
+	position: absolute !important;
+	height: 1px;
+	width: 1px;
+	overflow: hidden;
+}
+
+/* Focus indicators for keyboard navigation */
+.button:focus,
+input:focus,
+select:focus { outline: 2px solid #3498DB; outline-offset: 2px; }
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+	.gf-cpt-section {
+		border: 2px solid #000;
+	}
+	
+	.button {
+		border-width: 2px;
+	}
+}
+
+/* Footer styling */
+#precisionqa-admin .precisionqa-footer {
+	text-align: center;
+	margin: 30px 0 10px;
+	color: #34495E;
+}
+
+#precisionqa-admin .precisionqa-footer .footer-made {
+	margin: 0 0 4px;
+	font-weight: 600;
+}
+
+#precisionqa-admin .precisionqa-footer .footer-explore {
+	margin: 0 0 10px;
+}
+
+#precisionqa-admin .precisionqa-footer .footer-explore a {
+	color: #03609e;
+	text-decoration: none;
+}
+
+#precisionqa-admin .precisionqa-footer .footer-explore a:hover {
+	text-decoration: underline;
+}
+
+#precisionqa-admin .precisionqa-footer .footer-icons {
+	display: inline-flex;
+	gap: 12px;
+	align-items: center;
+}
+
+#precisionqa-admin .precisionqa-footer .footer-icons .icon {
+	color: #335576;
+}
+
+#precisionqa-admin .precisionqa-footer .footer-icons .icon:hover {
+	color: #1ABC9C;
+}
