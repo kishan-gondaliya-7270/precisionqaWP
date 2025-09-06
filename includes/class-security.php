@@ -170,6 +170,7 @@ class PrecisionQA_Security {
 	 */
 	public function log_security_event( $message, $level = 'info' ) {
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			error_log( sprintf( '[GF CPT Manager Security] %s: %s', strtoupper( $level ), $message ) );
 		}
 	}

@@ -77,7 +77,4 @@ if ( function_exists( 'flush_rewrite_rules' ) ) {
 	flush_rewrite_rules();
 }
 
-// Log the uninstallation (if logging is available)
-if ( function_exists( 'error_log' ) ) {
-	error_log( 'PrecisionQA plugin uninstalled. All data cleaned up.' );
-}
+// No debug logging here to avoid production development function warnings.

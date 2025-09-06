@@ -83,7 +83,11 @@ class PrecisionQA_Gravity_Forms {
 	private function generate_standard_form() {
 		$rand = wp_rand( 1000, 9999 );
 		$form = array(
-			'title'       => sprintf( __( 'Standard Fields Form %d', 'precisionqa' ), $rand ),
+			'title'       => sprintf( 
+				/* translators: %d: random number for uniqueness. */
+				__( 'Standard Fields Form %d', 'precisionqa' ), 
+				$rand 
+			),
 			'description' => __( 'A sample form with standard fields.', 'precisionqa' ),
 			'fields'      => array(
 				array(
@@ -136,7 +140,11 @@ class PrecisionQA_Gravity_Forms {
 	private function generate_advanced_form() {
 		$rand = wp_rand( 1000, 9999 );
 		$form = array(
-			'title'       => sprintf( __( 'Advanced Fields Form %d', 'precisionqa' ), $rand ),
+			'title'       => sprintf( 
+				/* translators: %d: random number for uniqueness. */
+				__( 'Advanced Fields Form %d', 'precisionqa' ), 
+				$rand 
+			),
 			'description' => __( 'A comprehensive form with advanced fields for testing.', 'precisionqa' ),
 			'fields'      => array(
 				array(
@@ -198,7 +206,11 @@ class PrecisionQA_Gravity_Forms {
 	private function generate_post_fields_form() {
 		$rand = wp_rand( 1000, 9999 );
 		$form = array(
-			'title'       => sprintf( __( 'Post Fields Form %d', 'precisionqa' ), $rand ),
+			'title'       => sprintf( 
+				/* translators: %d: random number for uniqueness. */
+				__( 'Post Fields Form %d', 'precisionqa' ), 
+				$rand 
+			),
 			'description' => __( 'A form designed for post creation with title, content, and category fields.', 'precisionqa' ),
 			'fields'      => array(
 				array(
@@ -242,7 +254,11 @@ class PrecisionQA_Gravity_Forms {
 	private function generate_pricing_form() {
 		$rand = wp_rand( 1000, 9999 );
 		$form = array(
-			'title'       => sprintf( __( 'Pricing Fields Form %d', 'precisionqa' ), $rand ),
+			'title'       => sprintf( 
+				/* translators: %d: random number for uniqueness. */
+				__( 'Pricing Fields Form %d', 'precisionqa' ), 
+				$rand 
+			),
 			'description' => __( 'A form with pricing and product fields including calculations.', 'precisionqa' ),
 			'fields'      => array(
 				array(
@@ -290,7 +306,11 @@ class PrecisionQA_Gravity_Forms {
 	private function generate_multipage_form() {
 		$rand = wp_rand( 1000, 9999 );
 		$form = array(
-			'title'       => sprintf( __( 'Multipage Form %d', 'precisionqa' ), $rand ),
+			'title'       => sprintf( 
+				/* translators: %d: random number for uniqueness. */
+				__( 'Multipage Form %d', 'precisionqa' ), 
+				$rand 
+			),
 			'description' => __( 'A multipage form with pagination for testing multi-step workflows.', 'precisionqa' ),
 			'fields'      => array(
 				// Page 1
@@ -350,7 +370,11 @@ class PrecisionQA_Gravity_Forms {
 	private function generate_conditional_form() {
 		$rand = wp_rand( 1000, 9999 );
 		$form = array(
-			'title'       => sprintf( __( 'Conditional Form %d', 'precisionqa' ), $rand ),
+			'title'       => sprintf( 
+				/* translators: %d: random number for uniqueness. */
+				__( 'Conditional Form %d', 'precisionqa' ), 
+				$rand 
+			),
 			'description' => __( 'A form with conditional logic for testing dynamic field behavior.', 'precisionqa' ),
 			'fields'      => array(
 				array(
@@ -412,7 +436,11 @@ class PrecisionQA_Gravity_Forms {
 	private function generate_conditional_dropdown_form() {
 		$rand = wp_rand( 1000, 9999 );
 		$form = array(
-			'title'       => sprintf( __( 'Conditional Dropdown Form %d', 'precisionqa' ), $rand ),
+			'title'       => sprintf( 
+				/* translators: %d: random number for uniqueness. */
+				__( 'Conditional Dropdown Form %d', 'precisionqa' ), 
+				$rand 
+			),
 			'description' => __( 'A form with standard fields and conditional logic based on dropdown value.', 'precisionqa' ),
 			'fields'      => array(
 				// Dropdown Field (Reference Field for Conditional Logic)
@@ -552,7 +580,11 @@ class PrecisionQA_Gravity_Forms {
 	private function generate_conditional_text_field_form() {
 		$rand = wp_rand( 1000, 9999 );
 		$form = array(
-			'title'       => sprintf( __( 'Conditional Text Field Form %d', 'precisionqa' ), $rand ),
+			'title'       => sprintf( 
+				/* translators: %d: random number for uniqueness. */
+				__( 'Conditional Text Field Form %d', 'precisionqa' ), 
+				$rand 
+			),
 			'description' => __( 'A form with standard fields and conditional logic based on a text field.', 'precisionqa' ),
 			'fields'      => array(
 				// Text field with condition logic

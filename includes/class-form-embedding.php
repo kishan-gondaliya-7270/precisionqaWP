@@ -40,7 +40,7 @@ class PrecisionQA_Form_Embedding {
 	 * @param int $form_id Form ID to embed.
 	 * @return bool|WP_Error True on success, WP_Error on failure.
 	 */
-	public function embed_form_in_post( $form_id ) {
+	public function embed_form_in_post( $form_id, $args = array() ) {
 		if ( ! $this->plugin->security->user_can() ) {
 			return new WP_Error( 'insufficient_permissions', __( 'You do not have sufficient permissions to perform this action.', 'precisionqa' ) );
 		}
@@ -57,14 +57,17 @@ class PrecisionQA_Form_Embedding {
 			return new WP_Error( 'form_not_found', __( 'Form not found.', 'precisionqa' ) );
 		}
 
-		// Process form embedding based on POST data
-		if ( ! empty( $_POST['new_post_title'] ) ) {
-			return $this->create_new_post_with_form( $form_id, sanitize_text_field( $_POST['new_post_title'] ) );
-		} elseif ( ! empty( $_POST['selected_post'] ) ) {
-			return $this->embed_form_in_existing_post( $form_id, intval( $_POST['selected_post'] ) );
-		} else {
-			return new WP_Error( 'no_post_specified', __( 'Please select a post or create a new one.', 'precisionqa' ) );
+		// Process based on provided args (sanitized upstream)
+		$target_title = isset( $args['new_post_title'] ) ? trim( (string) $args['new_post_title'] ) : '';
+		$target_post  = isset( $args['selected_post'] ) ? intval( $args['selected_post'] ) : 0;
+
+		if ( $target_title !== '' ) {
+			return $this->create_new_post_with_form( $form_id, $target_title );
+		} elseif ( $target_post > 0 ) {
+			return $this->embed_form_in_existing_post( $form_id, $target_post );
 		}
+
+		return new WP_Error( 'no_post_specified', __( 'Please select a post or create a new one.', 'precisionqa' ) );
 	}
 
 	/**
@@ -215,18 +218,20 @@ class PrecisionQA_Form_Embedding {
 	 * @return array Array of post IDs with embedded forms.
 	 */
 	public function get_posts_with_forms() {
-		global $wpdb;
+		// Use WP_Query (avoid direct DB access) to locate posts containing the GF block signature
+		$query = new WP_Query( array(
+			'post_type'           => 'any',
+			'post_status'         => 'publish',
+			's'                   => 'wp:gravityforms/form',
+			'posts_per_page'      => -1,
+			'fields'              => 'ids',
+			'no_found_rows'       => true,
+			'ignore_sticky_posts' => true,
+		) );
 
-		$posts = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT ID FROM {$wpdb->posts} 
-				WHERE post_content LIKE %s 
-				AND post_status = 'publish'",
-				'%<!-- wp:gravityforms/form%'
-			)
-		);
+		$ids = is_array( $query->posts ) ? array_map( 'intval', $query->posts ) : array();
 
-		return array_map( 'intval', $posts );
+		return $ids;
 	}
 
 	/**
@@ -307,8 +312,7 @@ class PrecisionQA_Form_Embedding {
 			'errors'  => array(),
 		);
 
-		// Increase time limit for bulk operations
-		@set_time_limit( 300 );
+		// Removed set_time_limit to comply with WP.org guidelines
 
 		// Generate form block content
 		$block_content = $this->generate_form_block( $form_id );

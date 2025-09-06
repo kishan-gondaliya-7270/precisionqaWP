@@ -13,7 +13,7 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: precisionqa
  * Domain Path: /languages
- * Network: false
+ 
  *
  * @package PrecisionQA
  * @version 0.0.1
@@ -104,7 +104,7 @@ final class PrecisionQA {
 	 * Initialize WordPress hooks
 	 */
 	private function init_hooks() {
-		add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
+		// Translations are auto-loaded on WordPress.org for the plugin slug.
 		register_activation_hook( __FILE__, array( $this, 'activate' ) );
 		register_deactivation_hook( __FILE__, array( $this, 'deactivate' ) );
 	}
@@ -128,16 +128,9 @@ final class PrecisionQA {
 		$this->form_embedding = new PrecisionQA_Form_Embedding( $this );
 	}
 
-	/**
-	 * Load plugin textdomain
-	 */
-	public function load_textdomain() {
-		load_plugin_textdomain(
-			'precisionqa',
-			false,
-			dirname( PRECISIONQA_PLUGIN_BASENAME ) . '/languages'
-		);
-	}
+
+
+	// No explicit load_plugin_textdomain() needed when hosted on WordPress.org.
 
 	/**
 	 * Plugin activation
@@ -157,10 +150,6 @@ final class PrecisionQA {
 	 * Plugin deactivation
 	 */
 	public function deactivate() {
-		// Clean up options
-		delete_option( 'precisionqa_active' );
-		delete_option( 'precisionqa_registered_types' );
-
 		// Flush rewrite rules
 		flush_rewrite_rules();
 	}
