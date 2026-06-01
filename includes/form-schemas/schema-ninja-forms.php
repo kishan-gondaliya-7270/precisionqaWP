@@ -21,11 +21,12 @@ class PrecisionQA_Schema_Ninja_Forms {
 	/**
 	 * Get form schema
 	 *
-	 * @param string $form_name Form name.
+	 * @param string $form_name        Form name.
+	 * @param bool   $include_recorder Whether to append the GoDAM recorder field.
 	 * @return array Form schema array.
 	 */
-	public static function get_schema( $form_name ) {
-		return array(
+	public static function get_schema( $form_name, $include_recorder = false ) {
+		$schema = array(
 			'settings' => array(
 				'title'                 => $form_name,
 				'show_title'            => 1,
@@ -103,12 +104,21 @@ class PrecisionQA_Schema_Ninja_Forms {
 					'type'              => 'submit',
 					'label'             => __( 'Submit', 'precisionqa' ),
 					'key'               => 'submit',
-					'order'             => 5,
+					'order'             => 6,
 					'processing_label'  => __( 'Processing', 'precisionqa' ),
 					'wrapper_class'     => '',
 					'element_class'     => '',
 				),
 			),
 		);
+
+		if ( $include_recorder ) {
+			// Insert the recorder (order 5) just before the submit button (order 6).
+			$submit = array_pop( $schema['fields'] );
+			$schema['fields'][] = PrecisionQA_Schema_GoDAM_Recorder::ninja_forms( 5 );
+			$schema['fields'][] = $submit;
+		}
+
+		return $schema;
 	}
 }

@@ -21,11 +21,12 @@ class PrecisionQA_Schema_Everest_Forms {
 	/**
 	 * Get form schema
 	 *
-	 * @param string $form_name Form name.
+	 * @param string $form_name        Form name.
+	 * @param bool   $include_recorder Whether to append the GoDAM recorder field.
 	 * @return array Form schema array.
 	 */
-	public static function get_schema( $form_name ) {
-		return array(
+	public static function get_schema( $form_name, $include_recorder = false ) {
+		$schema = array(
 			'id'       => 0,
 			'fields'   => array(
 				'0' => array(
@@ -81,6 +82,12 @@ class PrecisionQA_Schema_Everest_Forms {
 				),
 			),
 		);
+
+		if ( $include_recorder ) {
+			$schema['fields']['0']['5'] = PrecisionQA_Schema_GoDAM_Recorder::everest_forms( 5 );
+		}
+
+		return $schema;
 	}
 }
 

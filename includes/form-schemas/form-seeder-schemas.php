@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Load individual schema files.
+require_once PRECISIONQA_PLUGIN_DIR . 'includes/form-schemas/schema-godam-recorder.php';
 require_once PRECISIONQA_PLUGIN_DIR . 'includes/form-schemas/schema-gravity-forms.php';
 require_once PRECISIONQA_PLUGIN_DIR . 'includes/form-schemas/schema-wpforms.php';
 require_once PRECISIONQA_PLUGIN_DIR . 'includes/form-schemas/schema-contact-form-7.php';
@@ -37,21 +38,23 @@ class PrecisionQA_Form_Seeder_Schemas {
 	/**
 	 * Get Gravity Forms schema
 	 *
-	 * @param string $form_name Form name.
+	 * @param string $form_name        Form name.
+	 * @param bool   $include_recorder Whether to append the GoDAM recorder field.
 	 * @return array Form schema array.
 	 */
-	public static function get_gravity_forms_schema( $form_name ) {
-		return PrecisionQA_Schema_Gravity_Forms::get_schema( $form_name );
+	public static function get_gravity_forms_schema( $form_name, $include_recorder = false ) {
+		return PrecisionQA_Schema_Gravity_Forms::get_schema( $form_name, $include_recorder );
 	}
 
 	/**
 	 * Get WPForms schema
 	 *
-	 * @param string $form_name Form name.
+	 * @param string $form_name        Form name.
+	 * @param bool   $include_recorder Whether to append the GoDAM recorder field.
 	 * @return array Form schema array.
 	 */
-	public static function get_wpforms_schema( $form_name ) {
-		return PrecisionQA_Schema_WPForms::get_schema( $form_name );
+	public static function get_wpforms_schema( $form_name, $include_recorder = false ) {
+		return PrecisionQA_Schema_WPForms::get_schema( $form_name, $include_recorder );
 	}
 
 	/**
@@ -77,11 +80,12 @@ class PrecisionQA_Form_Seeder_Schemas {
 	/**
 	 * Get Ninja Forms schema
 	 *
-	 * @param string $form_name Form name.
+	 * @param string $form_name        Form name.
+	 * @param bool   $include_recorder Whether to append the GoDAM recorder field.
 	 * @return array Form schema array.
 	 */
-	public static function get_ninja_forms_schema( $form_name ) {
-		return PrecisionQA_Schema_Ninja_Forms::get_schema( $form_name );
+	public static function get_ninja_forms_schema( $form_name, $include_recorder = false ) {
+		return PrecisionQA_Schema_Ninja_Forms::get_schema( $form_name, $include_recorder );
 	}
 
 	/**
@@ -97,11 +101,12 @@ class PrecisionQA_Form_Seeder_Schemas {
 	/**
 	 * Get Fluent Forms schema
 	 *
-	 * @param string $form_name Form name.
+	 * @param string $form_name        Form name.
+	 * @param bool   $include_recorder Whether to append the GoDAM recorder field.
 	 * @return array Form schema array.
 	 */
-	public static function get_fluent_forms_schema( $form_name ) {
-		return PrecisionQA_Schema_Fluent_Forms::get_schema( $form_name );
+	public static function get_fluent_forms_schema( $form_name, $include_recorder = false ) {
+		return PrecisionQA_Schema_Fluent_Forms::get_schema( $form_name, $include_recorder );
 	}
 
 	/**
@@ -117,20 +122,22 @@ class PrecisionQA_Form_Seeder_Schemas {
 	/**
 	 * Get SureForms schema
 	 *
-	 * @param string $form_name Form name.
+	 * @param string $form_name        Form name.
+	 * @param bool   $include_recorder Whether to append the GoDAM recorder block.
 	 * @return array Form schema array.
 	 */
-	public static function get_sureforms_schema( $form_name ) {
-		return PrecisionQA_Schema_SureForms::get_schema( $form_name );
+	public static function get_sureforms_schema( $form_name, $include_recorder = false ) {
+		return PrecisionQA_Schema_SureForms::get_schema( $form_name, $include_recorder );
 	}
 
 	/**
 	 * Get Everest Forms schema
 	 *
-	 * @param string $form_name Form name.
+	 * @param string $form_name        Form name.
+	 * @param bool   $include_recorder Whether to append the GoDAM recorder field.
 	 * @return array Form schema array.
 	 */
-	public static function get_everest_forms_schema( $form_name ) {
-		return PrecisionQA_Schema_Everest_Forms::get_schema( $form_name );
+	public static function get_everest_forms_schema( $form_name, $include_recorder = false ) {
+		return PrecisionQA_Schema_Everest_Forms::get_schema( $form_name, $include_recorder );
 	}
 }

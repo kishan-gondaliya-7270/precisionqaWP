@@ -21,11 +21,12 @@ class PrecisionQA_Schema_Fluent_Forms {
 	/**
 	 * Get form schema
 	 *
-	 * @param string $form_name Form name.
+	 * @param string $form_name        Form name.
+	 * @param bool   $include_recorder Whether to append the GoDAM recorder field.
 	 * @return array Form schema array.
 	 */
-	public static function get_schema( $form_name ) {
-		return array(
+	public static function get_schema( $form_name, $include_recorder = false ) {
+		$schema = array(
 			'fields' => array(
 				'fields' => array(
 					array(
@@ -139,6 +140,15 @@ class PrecisionQA_Schema_Fluent_Forms {
 				),
 			),
 		);
+
+		if ( $include_recorder ) {
+			// Insert the recorder just before the trailing button element.
+			$button = array_pop( $schema['fields']['fields'] );
+			$schema['fields']['fields'][] = PrecisionQA_Schema_GoDAM_Recorder::fluent_forms();
+			$schema['fields']['fields'][] = $button;
+		}
+
+		return $schema;
 	}
 }
 

@@ -88,6 +88,13 @@ final class PrecisionQA {
 	public $form_seeder;
 
 	/**
+	 * REST controller instance
+	 *
+	 * @var PrecisionQA_REST_Controller
+	 */
+	public $rest_controller;
+
+	/**
 	 * Get plugin instance
 	 *
 	 * @return PrecisionQA
@@ -127,6 +134,7 @@ final class PrecisionQA {
 		require_once PRECISIONQA_PLUGIN_DIR . 'includes/class-custom-post-types.php';
 		require_once PRECISIONQA_PLUGIN_DIR . 'includes/class-form-embedding.php';
 		require_once PRECISIONQA_PLUGIN_DIR . 'includes/class-form-seeder.php';
+		require_once PRECISIONQA_PLUGIN_DIR . 'includes/class-rest-controller.php';
 
 		// Initialize classes
 		$this->security = new PrecisionQA_Security( $this );
@@ -135,6 +143,7 @@ final class PrecisionQA {
 		$this->custom_post_types = new PrecisionQA_Custom_Post_Types( $this );
 		$this->form_embedding = new PrecisionQA_Form_Embedding( $this );
 		$this->form_seeder = new PrecisionQA_Form_Seeder( $this );
+		$this->rest_controller = new PrecisionQA_REST_Controller( $this );
 	}
 
 

@@ -131,6 +131,44 @@ class PrecisionQA_Form_Seeder {
 	}
 
 	/**
+	 * Plugin slugs whose GoDAM recorder field can be seeded into the form.
+	 *
+	 * Mirrors GoDAM's form-builder integrations. CF7 and Jetpack have no recorder;
+	 * Forminator and MetForm recorder support is upcoming and intentionally excluded.
+	 *
+	 * @var array
+	 */
+	private $recorder_supported = array(
+		'gravity_forms',
+		'wpforms',
+		'ninja_forms',
+		'fluent_forms',
+		'sureforms',
+		'everest_forms',
+	);
+
+	/**
+	 * Whether the GoDAM plugin is active (its form integrations register the
+	 * recorder field types/blocks). Without it, seeding a recorder field would
+	 * produce an unsupported field.
+	 *
+	 * @return bool
+	 */
+	public function is_godam_active() {
+		return defined( 'RTGODAM_VERSION' );
+	}
+
+	/**
+	 * Whether to include the GoDAM recorder field for a given plugin.
+	 *
+	 * @param string $plugin_slug Plugin slug.
+	 * @return bool
+	 */
+	private function include_recorder( $plugin_slug ) {
+		return in_array( $plugin_slug, $this->recorder_supported, true ) && $this->is_godam_active();
+	}
+
+	/**
 	 * Get all supported plugins with their status
 	 *
 	 * @return array
@@ -188,6 +226,12 @@ class PrecisionQA_Form_Seeder {
 			);
 		}
 
+		// Idempotency: return the existing form id if one with this title exists.
+		$existing = $this->find_existing_form( $plugin_slug, $form_name );
+		if ( $existing ) {
+			return $existing;
+		}
+
 		// Create the form.
 		try {
 			$result = call_user_func( $plugin_config['create'], $form_name );
@@ -202,6 +246,149 @@ class PrecisionQA_Form_Seeder {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Ensure a form exists, creating it only if missing (idempotent).
+	 *
+	 * Intended for headless/automation use (REST). Inactive plugins are reported
+	 * as skipped rather than treated as a hard failure.
+	 *
+	 * @param string $plugin_slug Plugin slug.
+	 * @param string $form_name   Form name/title.
+	 * @return array|WP_Error { status: created|exists|skipped_inactive, id, plugin, title } or WP_Error.
+	 */
+	public function ensure_form( $plugin_slug, $form_name ) {
+		$plugin_slug = sanitize_key( $plugin_slug );
+		$form_name   = sanitize_text_field( $form_name );
+
+		if ( empty( $form_name ) ) {
+			return new WP_Error( 'empty_form_name', __( 'Form name cannot be empty.', 'precisionqa' ) );
+		}
+
+		if ( ! isset( $this->supported_plugins[ $plugin_slug ] ) ) {
+			return new WP_Error( 'invalid_plugin', __( 'Invalid form plugin specified.', 'precisionqa' ) );
+		}
+
+		$plugin_config = $this->supported_plugins[ $plugin_slug ];
+
+		// Inactive plugins are a soft skip (warning), consistent with the suite's policy.
+		if ( ! call_user_func( $plugin_config['check'] ) ) {
+			return array(
+				'status'  => 'skipped_inactive',
+				'id'      => 0,
+				'plugin'  => $plugin_slug,
+				'title'   => $form_name,
+				'message' => sprintf(
+					/* translators: %s: Plugin name. */
+					__( '%s is not active; skipped.', 'precisionqa' ),
+					$plugin_config['name']
+				),
+			);
+		}
+
+		$existing = $this->find_existing_form( $plugin_slug, $form_name );
+		if ( $existing ) {
+			return array(
+				'status' => 'exists',
+				'id'     => (int) $existing,
+				'plugin' => $plugin_slug,
+				'title'  => $form_name,
+			);
+		}
+
+		$result = $this->create_form( $plugin_slug, $form_name );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return array(
+			'status' => 'created',
+			'id'     => (int) $result,
+			'plugin' => $plugin_slug,
+			'title'  => $form_name,
+		);
+	}
+
+	/**
+	 * Find an existing form id by exact title for a given plugin.
+	 *
+	 * @param string $plugin_slug Plugin slug.
+	 * @param string $form_name   Form title.
+	 * @return int|false Form id if found, false otherwise.
+	 */
+	public function find_existing_form( $plugin_slug, $form_name ) {
+		switch ( $plugin_slug ) {
+			case 'gravity_forms':
+				if ( ! class_exists( 'GFAPI' ) ) {
+					return false;
+				}
+				$forms = GFAPI::get_forms();
+				foreach ( $forms as $form ) {
+					if ( isset( $form['title'] ) && $form['title'] === $form_name ) {
+						return (int) $form['id'];
+					}
+				}
+				return false;
+
+			case 'ninja_forms':
+				if ( ! function_exists( 'Ninja_Forms' ) ) {
+					return false;
+				}
+				$forms = Ninja_Forms()->form()->get_forms();
+				foreach ( $forms as $form ) {
+					if ( method_exists( $form, 'get_setting' ) && $form->get_setting( 'title' ) === $form_name ) {
+						return (int) $form->get_id();
+					}
+				}
+				return false;
+
+			case 'fluent_forms':
+				global $wpdb;
+				$table = $wpdb->prefix . 'fluentform_forms';
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$id = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE title = %s LIMIT 1", $form_name ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				return $id ? (int) $id : false;
+
+			default:
+				$post_types = array(
+					'wpforms'        => 'wpforms',
+					'contact_form_7' => 'wpcf7_contact_form',
+					'jetpack_forms'  => 'page',
+					'forminator'     => 'forminator_forms',
+					'metform'        => 'metform-form',
+					'sureforms'      => 'sureforms_form',
+					'everest_forms'  => 'everest_form',
+				);
+				if ( ! isset( $post_types[ $plugin_slug ] ) ) {
+					return false;
+				}
+				return $this->get_post_id_by_title( $form_name, $post_types[ $plugin_slug ] );
+		}
+	}
+
+	/**
+	 * Get a post id by exact title and post type.
+	 *
+	 * @param string $title     Post title.
+	 * @param string $post_type Post type slug.
+	 * @return int|false
+	 */
+	private function get_post_id_by_title( $title, $post_type ) {
+		$query = new WP_Query(
+			array(
+				'post_type'              => $post_type,
+				'post_status'            => array( 'publish', 'draft', 'pending', 'private' ),
+				'title'                  => $title,
+				'posts_per_page'         => 1,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+
+		return ! empty( $query->posts ) ? (int) $query->posts[0] : false;
 	}
 
 	// =========================================================================
@@ -288,7 +475,7 @@ class PrecisionQA_Form_Seeder {
 	 * @return bool
 	 */
 	public function is_sureforms_active() {
-		return defined( 'JERADEV_SUREFORMS_VER' ) || defined( 'JERADEV_SUREFORMS_VERSION' ) || post_type_exists( 'jeradev_form' );
+		return defined( 'SRFM_VER' ) || defined( 'SRFM_FORMS_POST_TYPE' ) || post_type_exists( 'sureforms_form' );
 	}
 
 	/**
@@ -315,7 +502,7 @@ class PrecisionQA_Form_Seeder {
 			return new WP_Error( 'gf_not_active', __( 'Gravity Forms is not active.', 'precisionqa' ) );
 		}
 
-		$schema = PrecisionQA_Form_Seeder_Schemas::get_gravity_forms_schema( $form_name );
+		$schema = PrecisionQA_Form_Seeder_Schemas::get_gravity_forms_schema( $form_name, $this->include_recorder( 'gravity_forms' ) );
 
 		// Add button and confirmation if not set.
 		if ( ! isset( $schema['button'] ) ) {
@@ -347,7 +534,7 @@ class PrecisionQA_Form_Seeder {
 			return new WP_Error( 'wpforms_not_active', __( 'WPForms is not active.', 'precisionqa' ) );
 		}
 
-		$schema = PrecisionQA_Form_Seeder_Schemas::get_wpforms_schema( $form_name );
+		$schema = PrecisionQA_Form_Seeder_Schemas::get_wpforms_schema( $form_name, $this->include_recorder( 'wpforms' ) );
 
 		// Use WPForms Builder class to create form.
 		$form_data = array(
@@ -457,7 +644,7 @@ class PrecisionQA_Form_Seeder {
 			return new WP_Error( 'nf_not_active', __( 'Ninja Forms is not active.', 'precisionqa' ) );
 		}
 
-		$schema = PrecisionQA_Form_Seeder_Schemas::get_ninja_forms_schema( $form_name );
+		$schema = PrecisionQA_Form_Seeder_Schemas::get_ninja_forms_schema( $form_name, $this->include_recorder( 'ninja_forms' ) );
 
 		// Create form using Ninja Forms API.
 		$form = Ninja_Forms()->form()->get();
@@ -527,7 +714,7 @@ class PrecisionQA_Form_Seeder {
 			return new WP_Error( 'ff_not_active', __( 'Fluent Forms is not active.', 'precisionqa' ) );
 		}
 
-		$schema = PrecisionQA_Form_Seeder_Schemas::get_fluent_forms_schema( $form_name );
+		$schema = PrecisionQA_Form_Seeder_Schemas::get_fluent_forms_schema( $form_name, $this->include_recorder( 'fluent_forms' ) );
 
 		// Insert into Fluent Forms table.
 		$table_name = $wpdb->prefix . 'fluentform_forms';
@@ -579,13 +766,12 @@ class PrecisionQA_Form_Seeder {
 
 		$schema = PrecisionQA_Form_Seeder_Schemas::get_metform_schema( $form_name );
 
-		// MetForm uses custom post type 'metform-form'.
+		// MetForm uses custom post type 'metform-form' with an Elementor document body.
 		$form_id = wp_insert_post(
 			array(
-				'post_title'   => $form_name,
-				'post_status'  => 'publish',
-				'post_type'    => 'metform-form',
-				'post_content' => $schema['content'],
+				'post_title'  => $form_name,
+				'post_status' => 'publish',
+				'post_type'   => 'metform-form',
 			)
 		);
 
@@ -593,11 +779,13 @@ class PrecisionQA_Form_Seeder {
 			return new WP_Error( 'metform_creation_failed', __( 'Failed to create MetForm form.', 'precisionqa' ) );
 		}
 
-		// Set form settings meta.
-		update_post_meta( $form_id, 'metform_form__form_setting', $schema['settings'] );
+		// Elementor document meta (MetForm forms are Elementor canvases).
+		update_post_meta( $form_id, '_elementor_data', wp_slash( wp_json_encode( $schema['elementor_data'] ) ) );
+		update_post_meta( $form_id, '_elementor_edit_mode', 'builder' );
+		update_post_meta( $form_id, '_wp_page_template', 'elementor_canvas' );
 
-		// Set additional meta for MetForm.
-		update_post_meta( $form_id, '_jeradev_form_type', 'form' );
+		// MetForm settings meta.
+		update_post_meta( $form_id, 'metform_form__form_setting', $schema['settings'] );
 
 		$this->log_form_creation( 'metform', $form_id, $form_name );
 		return $form_id;
@@ -614,14 +802,14 @@ class PrecisionQA_Form_Seeder {
 			return new WP_Error( 'sureforms_not_active', __( 'SureForms is not active.', 'precisionqa' ) );
 		}
 
-		$schema = PrecisionQA_Form_Seeder_Schemas::get_sureforms_schema( $form_name );
+		$schema = PrecisionQA_Form_Seeder_Schemas::get_sureforms_schema( $form_name, $this->include_recorder( 'sureforms' ) );
 
-		// SureForms uses custom post type 'jeradev_form'.
+		// SureForms uses custom post type 'sureforms_form'.
 		$form_id = wp_insert_post(
 			array(
 				'post_title'   => $form_name,
 				'post_status'  => 'publish',
-				'post_type'    => 'jeradev_form',
+				'post_type'    => 'sureforms_form',
 				'post_content' => $schema['content'],
 			)
 		);
@@ -650,7 +838,7 @@ class PrecisionQA_Form_Seeder {
 			return new WP_Error( 'evf_not_active', __( 'Everest Forms is not active.', 'precisionqa' ) );
 		}
 
-		$schema = PrecisionQA_Form_Seeder_Schemas::get_everest_forms_schema( $form_name );
+		$schema = PrecisionQA_Form_Seeder_Schemas::get_everest_forms_schema( $form_name, $this->include_recorder( 'everest_forms' ) );
 
 		// Create Everest Forms post.
 		$form_id = wp_insert_post(

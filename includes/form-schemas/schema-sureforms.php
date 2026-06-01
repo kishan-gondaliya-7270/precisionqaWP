@@ -2,6 +2,9 @@
 /**
  * SureForms Schema
  *
+ * Uses the real SureForms block namespace (srfm/*), CPT `sureforms_form`, and
+ * `_srfm_*` post meta. Field blocks require a unique `block_id` per block.
+ *
  * @package PrecisionQA
  * @since 0.0.2
  */
@@ -19,39 +22,83 @@ if ( ! defined( 'ABSPATH' ) ) {
 class PrecisionQA_Schema_SureForms {
 
 	/**
+	 * Generate a unique 8-char block id (matches SureForms' own format).
+	 *
+	 * @return string
+	 */
+	private static function block_id() {
+		return bin2hex( random_bytes( 4 ) );
+	}
+
+	/**
 	 * Get form schema
 	 *
-	 * @param string $form_name Form name.
-	 * @return array Form schema array.
+	 * @param string $form_name        Form name.
+	 * @param bool   $include_recorder Whether to append the GoDAM recorder block.
+	 * @return array Form schema array ( content + meta ).
 	 */
-	public static function get_schema( $form_name ) {
-		// SureForms uses Gutenberg blocks for form fields.
-		$content  = '<!-- wp:jeradev/input {"label":"' . esc_attr__( 'Name', 'precisionqa' ) . '","required":true,"fieldType":"text"} /-->' . "\n";
-		$content .= '<!-- wp:jeradev/input {"label":"' . esc_attr__( 'Email', 'precisionqa' ) . '","required":true,"fieldType":"email"} /-->' . "\n";
-		$content .= '<!-- wp:jeradev/input {"label":"' . esc_attr__( 'Phone', 'precisionqa' ) . '","required":false,"fieldType":"tel"} /-->' . "\n";
-		$content .= '<!-- wp:jeradev/textarea {"label":"' . esc_attr__( 'Message', 'precisionqa' ) . '","required":true} /-->' . "\n";
-		$content .= '<!-- wp:jeradev/submit {"text":"' . esc_attr__( 'Submit', 'precisionqa' ) . '"} /-->';
+	public static function get_schema( $form_name, $include_recorder = false ) {
+		$name_attrs = array(
+			'block_id' => self::block_id(),
+			'label'    => __( 'Name', 'precisionqa' ),
+			'required' => true,
+			'slug'     => 'name',
+			'formId'   => 0,
+		);
+		$email_attrs = array(
+			'block_id' => self::block_id(),
+			'label'    => __( 'Email', 'precisionqa' ),
+			'required' => true,
+			'slug'     => 'email',
+			'formId'   => 0,
+		);
+		$message_attrs = array(
+			'block_id' => self::block_id(),
+			'label'    => __( 'Message', 'precisionqa' ),
+			'required' => false,
+			'slug'     => 'message',
+			'formId'   => 0,
+		);
+
+		$content  = '<!-- wp:srfm/input ' . wp_json_encode( $name_attrs ) . ' /-->' . "\n";
+		$content .= '<!-- wp:srfm/email ' . wp_json_encode( $email_attrs ) . ' /-->' . "\n";
+		$content .= '<!-- wp:srfm/textarea ' . wp_json_encode( $message_attrs ) . ' /-->';
+
+		if ( $include_recorder ) {
+			$content .= "\n" . PrecisionQA_Schema_GoDAM_Recorder::sureforms( self::block_id() );
+		}
 
 		return array(
 			'content' => $content,
 			'meta'    => array(
-				'_jeradev_form_settings' => array(
-					'submit_button_text'     => __( 'Submit', 'precisionqa' ),
-					'success_message'        => __( 'Thank you for your submission!', 'precisionqa' ),
-					'submit_type'            => 'message',
-					'email_notification'     => true,
-					'email_to'               => get_option( 'admin_email' ),
-					'email_subject'          => sprintf(
-						/* translators: %s: Form name. */
-						__( 'New submission from %s', 'precisionqa' ),
-						$form_name
+				'_srfm_submit_button_text'       => __( 'Submit', 'precisionqa' ),
+				'_srfm_submit_type'              => 'message',
+				'_srfm_is_inline_button'         => false,
+				'_srfm_use_label_as_placeholder' => false,
+				'_srfm_single_page_form_title'   => 1,
+				'_srfm_form_recaptcha'           => 'none',
+				'_srfm_form_confirmation'        => array(
+					array(
+						'confirmation_type' => 'same page',
+						'message'           => __( 'Thank you for your submission!', 'precisionqa' ),
+						'page_url'          => '',
+						'custom_url'        => '',
 					),
-					'email_from_name'        => get_bloginfo( 'name' ),
-					'email_from_email'       => get_option( 'admin_email' ),
-					'email_reply_to'         => '',
-					'email_body'             => '{all_fields}',
-					'store_entries'          => true,
-					'honeypot'               => true,
+				),
+				'_srfm_email_notification'       => array(
+					array(
+						'id'             => 1,
+						'status'         => true,
+						'is_raw_format'  => false,
+						'name'           => __( 'Admin Notification', 'precisionqa' ),
+						'email_to'       => '{admin_email}',
+						'subject'        => sprintf(
+							/* translators: %s: Form name. */
+							__( 'New submission from %s', 'precisionqa' ),
+							$form_name
+						),
+						'email_body'     => '{all_data}',
+					),
 				),
 			),
 		);

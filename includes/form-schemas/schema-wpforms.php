@@ -21,11 +21,12 @@ class PrecisionQA_Schema_WPForms {
 	/**
 	 * Get form schema
 	 *
-	 * @param string $form_name Form name.
+	 * @param string $form_name        Form name.
+	 * @param bool   $include_recorder Whether to append the GoDAM recorder field.
 	 * @return array Form schema array.
 	 */
-	public static function get_schema( $form_name ) {
-		return array(
+	public static function get_schema( $form_name, $include_recorder = false ) {
+		$schema = array(
 			'id'       => 0, // Will be updated after insert.
 			'field_id' => 5,
 			'settings' => array(
@@ -88,5 +89,13 @@ class PrecisionQA_Schema_WPForms {
 				),
 			),
 		);
+
+		if ( $include_recorder ) {
+			$recorder                            = PrecisionQA_Schema_GoDAM_Recorder::wpforms( 5 );
+			$schema['fields']['5']               = $recorder;
+			$schema['field_id']                  = 6;
+		}
+
+		return $schema;
 	}
 }
