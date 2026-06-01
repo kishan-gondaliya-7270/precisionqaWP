@@ -112,6 +112,15 @@ class PrecisionQA_Admin {
 			return;
 		}
 
+		// Handle Form Seeder submissions (different nonce).
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( isset( $_POST['precisionqa_form_seeder_nonce'] ) && isset( $_POST['create_seeder_form'] ) ) {
+			$this->handle_form_seeder_submission();
+			// Redirect back to form-seeder tab to show results.
+			wp_safe_redirect( admin_url( 'admin.php?page=precisionqa&tab=form-seeder' ) );
+			exit;
+		}
+
 		// Nonce verification: Required before using any $_POST values.
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( ! isset( $_POST['precisionqa_nonce'] ) || ! $this->plugin->security->verify_nonce( 'precisionqa_nonce', 'precisionqa_action' ) ) {
@@ -165,6 +174,106 @@ class PrecisionQA_Admin {
 			$this->handle_bulk_creation();
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
+	}
+
+	/**
+	 * Handle Form Seeder submission
+	 */
+	private function handle_form_seeder_submission() {
+		// Verify nonce for Form Seeder
+		if ( ! isset( $_POST['precisionqa_form_seeder_nonce'] ) ) {
+			return;
+		}
+
+		$nonce = sanitize_text_field( wp_unslash( $_POST['precisionqa_form_seeder_nonce'] ) );
+		if ( ! wp_verify_nonce( $nonce, 'precisionqa_form_seeder_action' ) ) {
+			wp_die( esc_html__( 'Security check failed.', 'precisionqa' ) );
+		}
+
+		// Validate and sanitize inputs
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$plugin_slug = isset( $_POST['create_seeder_form'] ) ? sanitize_key( wp_unslash( $_POST['create_seeder_form'] ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$form_name = isset( $_POST['seeder_form_name'] ) ? sanitize_text_field( wp_unslash( $_POST['seeder_form_name'] ) ) : '';
+
+		if ( empty( $plugin_slug ) ) {
+			$this->add_admin_notice( __( 'Invalid form plugin specified.', 'precisionqa' ), 'error' );
+			return;
+		}
+
+		if ( empty( $form_name ) ) {
+			$this->add_admin_notice( __( 'Please enter a form name.', 'precisionqa' ), 'error' );
+			return;
+		}
+
+		// Check if Form Seeder class is available
+		if ( ! isset( $this->plugin->form_seeder ) || ! method_exists( $this->plugin->form_seeder, 'create_form' ) ) {
+			$this->add_admin_notice( __( 'Form Seeder is not properly initialized.', 'precisionqa' ), 'error' );
+			return;
+		}
+
+		// Create the form
+		$result = $this->plugin->form_seeder->create_form( $plugin_slug, $form_name );
+
+		if ( is_wp_error( $result ) ) {
+			$this->add_admin_notice( $result->get_error_message(), 'error' );
+			// Store error result for display
+			$this->store_seeder_result( array(
+				'success'     => false,
+				'message'     => $result->get_error_message(),
+				'plugin_slug' => $plugin_slug,
+				'form_name'   => $form_name,
+			) );
+		} else {
+			$plugins = $this->plugin->form_seeder->get_supported_plugins();
+			$plugin_name = isset( $plugins[ $plugin_slug ] ) ? $plugins[ $plugin_slug ]['name'] : $plugin_slug;
+			
+			$this->add_admin_notice(
+				sprintf(
+					/* translators: 1: Form name, 2: Plugin name, 3: Form ID. */
+					__( 'Form "%1$s" created successfully using %2$s! Form ID: %3$d', 'precisionqa' ),
+					esc_html( $form_name ),
+					esc_html( $plugin_name ),
+					$result
+				),
+				'success'
+			);
+
+			// Store success result for display
+			$this->store_seeder_result( array(
+				'success'     => true,
+				'form_id'     => $result,
+				'form_name'   => $form_name,
+				'plugin_slug' => $plugin_slug,
+				'plugin_name' => $plugin_name,
+				'created_at'  => current_time( 'mysql' ),
+			) );
+		}
+	}
+
+	/**
+	 * Store form seeder result for display
+	 *
+	 * @param array $result Result data.
+	 */
+	private function store_seeder_result( $result ) {
+		update_option( 'precisionqa_seeder_last_result', $result );
+	}
+
+	/**
+	 * Get last form seeder result
+	 *
+	 * @return array|false Result data or false if none.
+	 */
+	public function get_seeder_last_result() {
+		return get_option( 'precisionqa_seeder_last_result', false );
+	}
+
+	/**
+	 * Clear form seeder result
+	 */
+	public function clear_seeder_result() {
+		delete_option( 'precisionqa_seeder_last_result' );
 	}
 
 	/**

@@ -1,17 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-  <defs>
-    <!-- Brighter brand gradient using palette blues/teal -->
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#3498DB"/>
-      <stop offset="100%" stop-color="#1ABC9C"/>
-    </linearGradient>
-  </defs>
-  <!-- Rounded background tile -->
-  <rect x="2" y="2" width="20" height="20" rx="5" fill="url(#bg)"/>
-  <!-- Stylized Q ring -->
-  <circle cx="12" cy="12" r="6.2" fill="none" stroke="#FFFFFF" stroke-width="2"/>
-  <!-- Q tail -->
-  <path d="M14.7 14.7 L16.8 16.8" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-  <!-- Checkmark inside the Q -->
-  <path d="M9.2 12.2 L11 14 L15 10" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PrecisionQA">
+  <title>PrecisionQA</title>
+  <desc>Chart icon</desc>
+  <path d="M3 3v18h18" fill="none" stroke="#3498DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="5" y="11" width="3" height="7" fill="#3498DB" rx="0.5"/>
+  <rect x="11" y="6" width="3" height="12" fill="#3498DB" rx="0.5"/>
+  <rect x="17" y="14" width="3" height="4" fill="#3498DB" rx="0.5"/>
 </svg>
+
+

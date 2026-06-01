@@ -18,6 +18,7 @@
             this.bindEvents();
             this.initFormValidation();
             this.initLoadingStates();
+            this.initFormSeeder();
         },
 
         /**
@@ -227,6 +228,95 @@
             if (window.console && console.error) {
                 console.error('AJAX Error:', status, error, xhr);
             }
+        },
+
+        /**
+         * Initialize Form Seeder functionality
+         */
+        initFormSeeder: function() {
+            var $formSeederForm = $('[data-testid="form-seeder-main-form"]');
+            var $formNameInput = $('[data-testid="input-seeder-form-name"]');
+            
+            if (!$formSeederForm.length) {
+                return;
+            }
+
+            // Validate form name before submission
+            $formSeederForm.on('submit', function(e) {
+                var formName = $formNameInput.val().trim();
+                
+                if (!formName) {
+                    e.preventDefault();
+                    GFCPTManager.showFormSeederError($formNameInput, 'Please enter a form name before creating a form.');
+                    $formNameInput.focus();
+                    return false;
+                }
+                
+                // Clear any previous errors
+                GFCPTManager.clearFormSeederError($formNameInput);
+                
+                // Show loading state on the clicked button
+                var $clickedButton = $(document.activeElement);
+                if ($clickedButton.is('button[name="create_seeder_form"]')) {
+                    $clickedButton.addClass('loading').prop('disabled', true);
+                    $clickedButton.data('original-text', $clickedButton.text());
+                    $clickedButton.text('Creating...');
+                }
+            });
+
+            // Clear error on input
+            $formNameInput.on('input', function() {
+                if ($(this).val().trim()) {
+                    GFCPTManager.clearFormSeederError($(this));
+                }
+            });
+
+            // Highlight active plugin cards
+            $('[data-testid^="form-seeder-item-"]').each(function() {
+                var $item = $(this);
+                if ($item.hasClass('plugin-active')) {
+                    $item.find('button').on('mouseenter', function() {
+                        $item.addClass('hover-highlight');
+                    }).on('mouseleave', function() {
+                        $item.removeClass('hover-highlight');
+                    });
+                }
+            });
+
+            // Disabled button click feedback
+            $('[data-testid^="btn-create-form-"]').filter(':disabled').on('click', function(e) {
+                e.preventDefault();
+                var $item = $(this).closest('.form-seeder-item');
+                var pluginName = $(this).text().replace('Create ', '').replace(' Form', '');
+                GFCPTManager.showNotification(pluginName + ' is not installed. Please install and activate the plugin first.', 'warning');
+            });
+        },
+
+        /**
+         * Show Form Seeder error
+         */
+        showFormSeederError: function($input, message) {
+            var $row = $input.closest('.form-row');
+            $row.addClass('error');
+            
+            // Remove existing error message
+            $row.find('.form-seeder-error').remove();
+            
+            // Add new error message
+            $input.after('<div class="form-seeder-error error-message" style="color: #dc3545; font-size: 13px; margin-top: 8px;"><span class="dashicons dashicons-warning" style="font-size: 14px; width: 14px; height: 14px; vertical-align: middle;"></span> ' + message + '</div>');
+            
+            // Add error styling to input
+            $input.css('border-color', '#dc3545');
+        },
+
+        /**
+         * Clear Form Seeder error
+         */
+        clearFormSeederError: function($input) {
+            var $row = $input.closest('.form-row');
+            $row.removeClass('error');
+            $row.find('.form-seeder-error').remove();
+            $input.css('border-color', '');
         }
     };
 

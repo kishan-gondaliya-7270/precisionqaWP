@@ -1,0 +1,145 @@
+name: Deploy to WordPress.org
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version to tag (must match plugin header/version)"
+        required: true
+        type: string
+      dry_run:
+        description: "Show SVN status without committing"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  deploy:
+    name: Deploy to WordPress.org SVN
+    runs-on: ubuntu-latest
+    env:
+      WPORG_PLUGIN_SLUG: precisionqa
+      SVN_URL: https://plugins.svn.wordpress.org/precisionqa
+      VERSION: ${{ github.event.inputs.version }}
+      DRY_RUN: ${{ github.event.inputs.dry_run }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify required secrets
+        run: |
+          test -n "${{ secrets.WPORG_SVN_USERNAME }}" || { echo 'Missing secret: WPORG_SVN_USERNAME'; exit 1; }
+          test -n "${{ secrets.WPORG_SVN_PASSWORD }}" || { echo 'Missing secret: WPORG_SVN_PASSWORD'; exit 1; }
+
+      - name: Verify version consistency (plugin header vs input)
+        id: verify_version
+        shell: bash
+        run: |
+          set -euo pipefail
+          header_version=$(grep -E "^[[:space:]]*\* Version:\s*" precisionqa.php | head -n1 | sed -E 's/.*Version:\s*([^[:space:]]+).*/\1/')
+          readme_stable=$(grep -E "^Stable tag:\s*" readme.txt | sed -E 's/Stable tag:\s*//')
+          echo "Plugin header version: ${header_version}"
+          echo "Readme stable tag:    ${readme_stable}"
+          echo "Input version:        ${VERSION}"
+          if [ "${header_version}" != "${VERSION}" ]; then
+            echo "ERROR: Input version does not match precisionqa.php header version"; exit 1;
+          fi
+          if [ "${readme_stable}" != "${VERSION}" ] && [ "${readme_stable}" != "trunk" ]; then
+            echo "ERROR: readme.txt Stable tag must be ${VERSION} or trunk"; exit 1;
+          fi
+
+      - name: Install SVN client
+        run: sudo apt-get update && sudo apt-get install -y subversion rsync
+
+      - name: Prepare SVN working copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf deploy-svn
+          svn checkout --depth immediates "${SVN_URL}" deploy-svn
+          cd deploy-svn
+          svn update assets trunk tags --set-depth infinity || true
+
+      - name: Rsync plugin files to trunk (exclude build/dev files)
+        shell: bash
+        run: |
+          set -euo pipefail
+          rsync -rc --delete \
+            --exclude ".git" \
+            --exclude ".github" \
+            --exclude "node_modules" \
+            --exclude "*.zip" \
+            --exclude "*.log" \
+            --exclude "*.md" \
+            --exclude "package.json" \
+            --exclude "package-lock.json" \
+            --exclude "composer.*" \
+            --exclude "phpcs.xml*" \
+            --exclude ".editorconfig" \
+            --exclude ".gitattributes" \
+            --exclude "**/.cursor/**" \
+            --exclude "**/.vscode/**" \
+            ./ deploy-svn/trunk/
+
+      - name: Copy WordPress.org assets if present (.wordpress-org)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d ".wordpress-org" ]; then
+            mkdir -p deploy-svn/assets
+            rsync -rc --delete .wordpress-org/ deploy-svn/assets/
+          fi
+
+      - name: SVN add/remove and show status
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd deploy-svn
+          svn status
+          # Add new files
+          svn add --force . || true
+          # Remove deleted files
+          svn status | awk '/^!/ {print $2}' | xargs -r svn rm --force
+          echo "SVN status after add/rm:"
+          svn status
+
+      - name: Dry run stop
+        if: env.DRY_RUN == 'true'
+        run: echo "Dry run enabled. Skipping commit and tag."
+
+      - name: Commit to trunk
+        if: env.DRY_RUN != 'true'
+        shell: bash
+        env:
+          SVN_USERNAME: ${{ secrets.WPORG_SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.WPORG_SVN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cd deploy-svn
+          svn ci trunk assets -m "Deploy ${WPORG_PLUGIN_SLUG} version ${VERSION}" \
+            --non-interactive --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}"
+
+      - name: Create tag ${VERSION}
+        if: env.DRY_RUN != 'true'
+        shell: bash
+        env:
+          SVN_USERNAME: ${{ secrets.WPORG_SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.WPORG_SVN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cd deploy-svn
+          # Delete tag if it already exists (re-tag scenario)
+          if svn ls "${SVN_URL}/tags/${VERSION}" > /dev/null 2>&1; then
+            svn rm "${SVN_URL}/tags/${VERSION}" -m "Removing existing tag ${VERSION} before re-tag" \
+              --non-interactive --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" || true
+          fi
+          svn copy trunk "tags/${VERSION}" -m "Tagging ${WPORG_PLUGIN_SLUG} version ${VERSION}" \
+            --non-interactive --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}"
+
+      - name: Done
+        run: echo "Deployed ${WPORG_PLUGIN_SLUG} ${VERSION} to WordPress.org SVN."
+
+

@@ -5,7 +5,7 @@
  * Description: A comprehensive testing utility for WordPress developers and QA testers. Create forms, manage custom post types, embed content, and automate testing workflows.
  * Version: 0.0.1
  * Requires at least: 6.0
- * Tested up to: 6.4
+ * Tested up to: 6.8
  * Requires PHP: 7.4
  * Author: Kishan
  * Author URI: https://profiles.wordpress.org/kishu7270
@@ -81,6 +81,13 @@ final class PrecisionQA {
 	public $security;
 
 	/**
+	 * Form Seeder handler instance
+	 *
+	 * @var PrecisionQA_Form_Seeder
+	 */
+	public $form_seeder;
+
+	/**
 	 * Get plugin instance
 	 *
 	 * @return PrecisionQA
@@ -119,6 +126,7 @@ final class PrecisionQA {
 		require_once PRECISIONQA_PLUGIN_DIR . 'includes/class-gravity-forms.php';
 		require_once PRECISIONQA_PLUGIN_DIR . 'includes/class-custom-post-types.php';
 		require_once PRECISIONQA_PLUGIN_DIR . 'includes/class-form-embedding.php';
+		require_once PRECISIONQA_PLUGIN_DIR . 'includes/class-form-seeder.php';
 
 		// Initialize classes
 		$this->security = new PrecisionQA_Security( $this );
@@ -126,6 +134,7 @@ final class PrecisionQA {
 		$this->gravity_forms = new PrecisionQA_Gravity_Forms( $this );
 		$this->custom_post_types = new PrecisionQA_Custom_Post_Types( $this );
 		$this->form_embedding = new PrecisionQA_Form_Embedding( $this );
+		$this->form_seeder = new PrecisionQA_Form_Seeder( $this );
 	}
 
 
